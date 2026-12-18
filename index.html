@@ -68,7 +68,7 @@
         <div class="card">
           <label for="keyword">Keyword</label>
           <input id="keyword" type="text" value="MONARCHY" placeholder="Enter keyword..." autocomplete="off" spellcheck="false">
-          <p class="hint">Duplicates removed · J merged with I</p>
+          <p class="hint">Duplicates removed · J merged with I · Matrix updates live</p>
         </div>
 
         <!-- Input -->
@@ -97,6 +97,23 @@
             <button id="copy-btn" class="btn-mini">Copy</button>
           </div>
           <textarea id="output" readonly placeholder="Ciphertext appears here..." spellcheck="false"></textarea>
+        </div>
+
+        <!-- Key Grid (live, with pair tracing) -->
+        <div class="card">
+          <div class="label-row">
+            <label>Key Grid</label>
+            <span class="char-count">5 × 5</span>
+          </div>
+          <div class="grid-wrapper">
+            <div id="grid" class="grid"></div>
+          </div>
+          <div class="legend">
+            <span><i class="lg-in"></i>Input letters</span>
+            <span><i class="lg-out"></i>Output letters</span>
+          </div>
+          <div id="pair-strip" class="pair-strip"></div>
+          <p class="hint">Each chip is a digraph from the last operation — click one to trace how it maps through the matrix.</p>
         </div>
 
       </section>
