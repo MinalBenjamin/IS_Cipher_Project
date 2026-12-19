@@ -21,4 +21,4 @@ An interactive web-based **Playfair Cipher** tool and educational guide built fo
 1. Clone the repository:
    ```bash
 git clone https://github.com/MinalBenjamin/IS_PlayFair_Cipher_Project.git
-cd IS_PlayFair_Cipher_Project
+cd IS_PlayFair_Cipher_Project```
