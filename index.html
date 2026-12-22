@@ -3,30 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Playfair Cipher</title>
+  <title>Cipher Methods — Interactive Cryptography</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
   <div class="app">
+    <!-- Bigger, prominent header -->
     <header class="header">
       <div class="logo">
         <div class="logo-icon">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="3"></rect>
             <path d="M9 3v18M15 3v18M3 9h18M3 15h18"></path>
           </svg>
         </div>
-        <div>
-          <h1>Playfair Cipher</h1>
-          <p class="subtitle">Digraph substitution · 5×5 key grid</p>
+        <div class="logo-text">
+          <h1>Cipher Methods</h1>
+          <p class="subtitle">Interactive Encryption, Decryption &amp; Live Visualizations</p>
         </div>
       </div>
     </header>
 
-    <!-- Top navigation -->
+    <!-- Cipher Selector -->
+    <div class="selector-card">
+      <label for="cipher-select">Choose a Cipher Method</label>
+      <select id="cipher-select">
+        <optgroup label="1. Substitution Ciphers">
+          <option value="shift">Shift Cipher (Generalized)</option>
+          <option value="rot13">ROT13</option>
+          <option value="caesar">Caesar Cipher (Shift 3)</option>
+          <option value="vigenere">Vigenère Cipher</option>
+        </optgroup>
+        <optgroup label="2. Transposition Ciphers">
+          <option value="railfence">Rail Fence Cipher</option>
+          <option value="columnar">Columnar Transposition</option>
+        </optgroup>
+        <optgroup label="3. Bitwise / Stream">
+          <option value="xor">XOR Cipher</option>
+          <option value="vernam">Vernam Cipher (One-Time Pad)</option>
+        </optgroup>
+        <optgroup label="4. Matrix &amp; Polygraphic">
+          <option value="hill">Hill Cipher (2×2)</option>
+          <option value="playfair" selected>Playfair Cipher (5×5)</option>
+        </optgroup>
+        <optgroup label="5. Key-Text Ciphers">
+          <option value="runningkey">Book / Running Key Cipher</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <!-- Bigger, neatly arranged top navigation -->
     <nav class="top-nav" role="tablist">
       <button class="nav-tab active" data-view="tool" role="tab" aria-selected="true">Cipher Tool</button>
       <button class="nav-tab" data-view="how" role="tab" aria-selected="false">How It Works</button>
@@ -37,7 +66,6 @@
     </nav>
 
     <main>
-
       <!-- ============================================ -->
       <!-- VIEW 1 — CIPHER TOOL                         -->
       <!-- ============================================ -->
@@ -47,14 +75,14 @@
         <div class="mode-card">
           <div class="mode-toggle" id="mode-toggle">
             <button class="mode-btn active" data-mode="encrypt" role="tab">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="4" y="11" width="16" height="10" rx="2"></rect>
                 <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
               </svg>
               <span>Encrypt</span>
             </button>
             <button class="mode-btn" data-mode="decrypt" role="tab">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="4" y="11" width="16" height="10" rx="2"></rect>
                 <path d="M8 11V7a4 4 0 0 1 7.9-1"></path>
               </svg>
@@ -64,11 +92,14 @@
           </div>
         </div>
 
-        <!-- Keyword -->
-        <div class="card">
-          <label for="keyword">Keyword</label>
-          <input id="keyword" type="text" value="MONARCHY" placeholder="Enter keyword..." autocomplete="off" spellcheck="false">
-          <p class="hint">Duplicates removed · J merged with I · Matrix updates live</p>
+        <!-- Key / Parameter Card -->
+        <div class="card" id="key-card">
+          <div class="label-row">
+            <label for="key-input" id="key-label">Keyword</label>
+            <button id="random-key-btn" class="btn-mini" style="display:none;">Generate Random Key</button>
+          </div>
+          <input id="key-input" type="text" value="MONARCHY" autocomplete="off" spellcheck="false">
+          <p class="hint" id="key-hint">Duplicates removed · J merged with I · Matrix updates live</p>
         </div>
 
         <!-- Input -->
@@ -77,14 +108,14 @@
             <label for="input" id="input-label">Plaintext</label>
             <span class="char-count" id="input-count">0 chars</span>
           </div>
-          <textarea id="input" placeholder="Enter text to encrypt..." spellcheck="false">INSTRUMENTS</textarea>
+          <textarea id="input" placeholder="Enter text..." spellcheck="false">INSTRUMENTS</textarea>
         </div>
 
         <!-- Action -->
         <div class="action-row">
           <button id="process-btn" class="btn-primary">
             <span id="process-label">Encrypt Text</span>
-            <svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M5 12h14M13 6l6 6-6 6"></path>
             </svg>
           </button>
@@ -96,24 +127,16 @@
             <label for="output" id="output-label">Ciphertext</label>
             <button id="copy-btn" class="btn-mini">Copy</button>
           </div>
-          <textarea id="output" readonly placeholder="Ciphertext appears here..." spellcheck="false"></textarea>
+          <textarea id="output" readonly placeholder="Result appears here..." spellcheck="false"></textarea>
         </div>
 
-        <!-- Key Grid (live, with pair tracing) -->
-        <div class="card">
+        <!-- Dynamic Visualization Card -->
+        <div class="card" id="viz-card">
           <div class="label-row">
-            <label>Key Grid</label>
-            <span class="char-count">5 × 5</span>
+            <label id="viz-title">Visualization</label>
+            <span class="char-count" id="viz-meta">Live</span>
           </div>
-          <div class="grid-wrapper">
-            <div id="grid" class="grid"></div>
-          </div>
-          <div class="legend">
-            <span><i class="lg-in"></i>Input letters</span>
-            <span><i class="lg-out"></i>Output letters</span>
-          </div>
-          <div id="pair-strip" class="pair-strip"></div>
-          <p class="hint">Each chip is a digraph from the last operation — click one to trace how it maps through the matrix.</p>
+          <div id="viz-container"></div>
         </div>
 
       </section>
@@ -123,103 +146,11 @@
       <!-- ============================================ -->
       <section class="view" id="view-how" role="tabpanel">
         <div class="view-header">
-          <span class="view-badge icon-blue">Algorithm</span>
-          <h2>The Playfair Cipher Algorithm</h2>
-          <p>Key schedule, preprocessing, and the three encryption rules</p>
+          <span class="view-badge icon-blue" id="how-badge">Algorithm</span>
+          <h2 id="how-title">How It Works</h2>
+          <p id="how-subtitle">Step-by-step algorithm breakdown</p>
         </div>
-
-        <div class="view-content">
-          <p>Playfair is a <strong>digraph substitution cipher</strong> — it encrypts <em>pairs</em> of letters instead of single letters, which makes basic frequency analysis much harder than with a Caesar or Vigenère cipher.</p>
-
-          <div class="step-list">
-            <div class="step">
-              <div class="step-num">1</div>
-              <div class="step-body">
-                <h4>Key Schedule — build the 5×5 grid</h4>
-                <p>Take the keyword, remove duplicate letters, merge <code>J → I</code>, and write the unique letters first. Then fill the rest of the 25 cells with the remaining alphabet letters in order.</p>
-                <div class="mini-grid">
-                  <span>M</span><span>O</span><span>N</span><span>A</span><span>R</span>
-                  <span>C</span><span>H</span><span>Y</span><span>B</span><span>D</span>
-                  <span>E</span><span>F</span><span>G</span><span class="mini-hl">I/J</span><span>K</span>
-                  <span>L</span><span>P</span><span>Q</span><span>S</span><span>T</span>
-                  <span>U</span><span>V</span><span>W</span><span>X</span><span>Z</span>
-                </div>
-                <p class="mini-caption">Example grid for keyword <code>MONARCHY</code></p>
-              </div>
-            </div>
-
-            <div class="step">
-              <div class="step-num">2</div>
-              <div class="step-body">
-                <h4>Preprocess the plaintext into digraphs</h4>
-                <ul class="check-list">
-                  <li>Uppercase and strip non-letters; replace <code>J</code> with <code>I</code>.</li>
-                  <li>Split into pairs, left to right.</li>
-                  <li>If a pair has <strong>identical letters</strong> (e.g. <code>LL</code>), insert <code>X</code> between them and re-pair.</li>
-                  <li>If the total is <strong>odd</strong>, append <code>X</code> to pad the last pair.</li>
-                </ul>
-                <p>Example: <code>INSTRUMENTS</code> → pairs <code>IN ST RU ME NT SX</code></p>
-              </div>
-            </div>
-
-            <div class="step">
-              <div class="step-num">3</div>
-              <div class="step-body">
-                <h4>Apply the three encryption rules</h4>
-                <p>For each pair of letters, look at their positions in the 5×5 grid:</p>
-                <div class="rule-grid">
-                  <div class="rule">
-                    <span class="rule-tag">Rule 1</span>
-                    <h5>Same Row</h5>
-                    <p>Replace each letter with the letter immediately to its <strong>right</strong>. Wrap from column 5 back to column 1.</p>
-                    <div class="ex-row">
-                      <span class="ex-cell">M</span><span class="ex-cell hl">O</span>
-                      <span class="ex-arrow">→</span>
-                      <span class="ex-cell">O</span><span class="ex-cell hl">N</span>
-                    </div>
-                  </div>
-                  <div class="rule">
-                    <span class="rule-tag">Rule 2</span>
-                    <h5>Same Column</h5>
-                    <p>Replace each letter with the letter immediately <strong>below</strong> it. Wrap from row 5 back to row 1.</p>
-                    <div class="ex-row">
-                      <span class="ex-cell">M</span><span class="ex-cell hl">C</span>
-                      <span class="ex-arrow">→</span>
-                      <span class="ex-cell">C</span><span class="ex-cell hl">E</span>
-                    </div>
-                  </div>
-                  <div class="rule">
-                    <span class="rule-tag">Rule 3</span>
-                    <h5>Rectangle</h5>
-                    <p>Each letter is replaced by the letter in <strong>its own row</strong> but at the <strong>other letter's column</strong>.</p>
-                    <div class="ex-row">
-                      <span class="ex-cell">M</span><span class="ex-cell hl">D</span>
-                      <span class="ex-arrow">→</span>
-                      <span class="ex-cell">R</span><span class="ex-cell hl">C</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="step">
-              <div class="step-num">4</div>
-              <div class="step-body">
-                <h4>Decryption — reverse the direction</h4>
-                <ul class="check-list">
-                  <li><strong>Same row</strong> → shift <strong>left</strong> (wrap from column 1 to column 5).</li>
-                  <li><strong>Same column</strong> → shift <strong>up</strong> (wrap from row 1 to row 5).</li>
-                  <li><strong>Rectangle</strong> → the rule is its own inverse (same operation).</li>
-                  <li>After decryption, remove filler <code>X</code>s that were inserted between duplicate letters, and strip a trailing <code>X</code>.</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div class="callout callout-info">
-            <strong>Worked example:</strong> with keyword <code>MONARCHY</code>, plaintext <code>INSTRUMENTS</code> encrypts to <code>GATLMZCLRQXA</code>.
-          </div>
-        </div>
+        <div class="view-content" id="how-content"></div>
       </section>
 
       <!-- ============================================ -->
@@ -228,38 +159,10 @@
       <section class="view" id="view-limits" role="tabpanel">
         <div class="view-header">
           <span class="view-badge icon-amber">Drawbacks</span>
-          <h2>Limitations &amp; Drawbacks</h2>
-          <p>Where the cipher falls short — and why it's not secure today</p>
+          <h2 id="limits-title">Limitations &amp; Drawbacks</h2>
+          <p id="limits-subtitle">Where the cipher falls short</p>
         </div>
-
-        <div class="view-content">
-          <div class="feature-grid">
-            <div class="feature-card">
-              <h4>Letters only</h4>
-              <p>The 5×5 grid only holds <strong>A–Z</strong>. Numbers, punctuation, spaces, and Unicode cannot be encrypted natively.</p>
-            </div>
-            <div class="feature-card">
-              <h4>I/J ambiguity</h4>
-              <p>Because <code>I</code> and <code>J</code> share a cell, decryption cannot tell which was originally intended.</p>
-            </div>
-            <div class="feature-card">
-              <h4>Weak diffusion</h4>
-              <p>A single plaintext change affects only two output letters. Modern ciphers spread one change across the whole block.</p>
-            </div>
-            <div class="feature-card">
-              <h4>Fixed small key space</h4>
-              <p>Only 25 cells → the structure is rigid. No variable block size, no key rounds, no salt.</p>
-            </div>
-            <div class="feature-card">
-              <h4>No integrity check</h4>
-              <p>Nothing protects against tampering. A flipped ciphertext letter silently produces different plaintext.</p>
-            </div>
-            <div class="feature-card">
-              <h4>Error-prone manually</h4>
-              <p>Grid lookups, wrapping, and padding are easy to mess up by hand — which is why a computer implementation matters.</p>
-            </div>
-          </div>
-        </div>
+        <div class="view-content" id="limits-content"></div>
       </section>
 
       <!-- ============================================ -->
@@ -268,49 +171,10 @@
       <section class="view" id="view-attacks" role="tabpanel">
         <div class="view-header">
           <span class="view-badge icon-red">Cryptanalysis</span>
-          <h2>Attacks on Playfair</h2>
-          <p>How cryptanalysts break it — from statistics to brute force</p>
+          <h2 id="attacks-title">Attacks</h2>
+          <p id="attacks-subtitle">How cryptanalysts break it</p>
         </div>
-
-        <div class="view-content">
-          <div class="attack-grid">
-            <div class="attack-card">
-              <div class="attack-head">
-                <span class="attack-tag">Statistical</span>
-                <h4>Digraph Frequency Analysis</h4>
-              </div>
-              <p>Single-letter frequencies are hidden, but there are only <strong>676 possible digraphs</strong>. Common pairs like <code>TH</code>, <code>HE</code>, <code>IN</code> map consistently to the same ciphertext pair, so with enough ciphertext the substitution can be solved statistically.</p>
-              <p class="attack-note">Works well on messages of a few hundred letters or more.</p>
-            </div>
-
-            <div class="attack-card">
-              <div class="attack-head">
-                <span class="attack-tag">Chosen-input</span>
-                <h4>Known-Plaintext Attack</h4>
-              </div>
-              <p>If an attacker knows even one plaintext–ciphertext pair, it leaks the grid structure. The cipher is symmetric under transposition: if <code>AB → CD</code>, then <code>BA → DC</code>. Enough pairs reveal row and column relationships.</p>
-              <p class="attack-note">Especially dangerous against fixed keywords or reused keys.</p>
-            </div>
-
-            <div class="attack-card">
-              <div class="attack-head">
-                <span class="attack-tag">Exhaustive</span>
-                <h4>Brute Force</h4>
-              </div>
-              <p>The key is the keyword that seeds the grid. Short or dictionary keywords collapse quickly — modern hardware can try millions per second and score each candidate by digraph frequency.</p>
-              <p class="attack-note">Trivial for short keywords, hard for long random ones.</p>
-            </div>
-
-            <div class="attack-card">
-              <div class="attack-head">
-                <span class="attack-tag">Structural</span>
-                <h4>Pattern Recognition</h4>
-              </div>
-              <p>The cipher preserves structural invariants. For example, encryption is <strong>involutive on rectangles</strong>: encrypting <code>AB</code> to <code>CD</code> means <code>CD</code> encrypts back to <code>AB</code>. Those relationships act as oracles for cryptanalysts.</p>
-              <p class="attack-note">Useful for validating or pruning candidate grids.</p>
-            </div>
-          </div>
-        </div>
+        <div class="view-content" id="attacks-content"></div>
       </section>
 
       <!-- ============================================ -->
@@ -319,56 +183,10 @@
       <section class="view" id="view-defense" role="tabpanel">
         <div class="view-header">
           <span class="view-badge icon-green">Defense</span>
-          <h2>Countermeasures</h2>
-          <p>How to harden Playfair — or when to replace it</p>
+          <h2 id="defense-title">Countermeasures</h2>
+          <p id="defense-subtitle">How to harden or replace it</p>
         </div>
-
-        <div class="view-content">
-          <div class="measure-list">
-            <div class="measure">
-              <div class="measure-icon">🔑</div>
-              <div>
-                <h4>Long, random keywords</h4>
-                <p>Avoid dictionary words or names. Randomize the grid so the ciphertext digram distribution is less predictable.</p>
-              </div>
-            </div>
-            <div class="measure">
-              <div class="measure-icon">🔄</div>
-              <div>
-                <h4>Key rotation</h4>
-                <p>Change the keyword regularly. Never reuse the same grid across sessions or messages.</p>
-              </div>
-            </div>
-            <div class="measure">
-              <div class="measure-icon">📐</div>
-              <div>
-                <h4>Extend to a 6×6 grid</h4>
-                <p>Use 36 cells to include digits and punctuation. Common in academic variants to handle modern text.</p>
-              </div>
-            </div>
-            <div class="measure">
-              <div class="measure-icon">🤝</div>
-              <div>
-                <h4>Secure key exchange</h4>
-                <p>Combine Playfair with Diffie–Hellman so the shared keyword is never transmitted in the clear.</p>
-              </div>
-            </div>
-            <div class="measure">
-              <div class="measure-icon">🎲</div>
-              <div>
-                <h4>Chaotic-map randomness</h4>
-                <p>Research proposes using chaotic maps to shuffle the grid or randomize digraph order, adding diffusion.</p>
-              </div>
-            </div>
-            <div class="measure">
-              <div class="measure-icon">🧱</div>
-              <div>
-                <h4>Don't use alone</h4>
-                <p>For anything sensitive, layer Playfair under a modern algorithm like AES or ChaCha20 — or simply replace it.</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <div class="view-content" id="defense-content"></div>
       </section>
 
       <!-- ============================================ -->
@@ -377,58 +195,15 @@
       <section class="view" id="view-apps" role="tabpanel">
         <div class="view-header">
           <span class="view-badge icon-purple">In Practice</span>
-          <h2>Real-World Applications</h2>
-          <p>Where Playfair was used — and where it's still studied today</p>
+          <h2 id="apps-title">Real-World Applications</h2>
+          <p id="apps-subtitle">Where it is used or studied</p>
         </div>
-
-        <div class="view-content">
-          <div class="app-list">
-            <div class="app-item">
-              <div class="app-icon">🎖️</div>
-              <div>
-                <h4>Military communications (19th–20th century)</h4>
-                <p>Used by British and Allied forces in WWI and WWII for tactical messages. Its digraph structure made it harder to break than the single-letter substitution ciphers of the time.</p>
-              </div>
-            </div>
-            <div class="app-item">
-              <div class="app-icon">🎓</div>
-              <div>
-                <h4>Cryptography education</h4>
-                <p>One of the most-taught classical ciphers. It's a natural stepping stone from Caesar and Vigenère to modern block ciphers, introducing digraphs, grid state, and the limits of substitution.</p>
-              </div>
-            </div>
-            <div class="app-item">
-              <div class="app-icon">🧪</div>
-              <div>
-                <h4>Cryptanalysis research</h4>
-                <p>Used as a benchmark for statistical-attack methods, hill climbing, and simulated annealing over digraph distributions.</p>
-              </div>
-            </div>
-            <div class="app-item">
-              <div class="app-icon">📡</div>
-              <div>
-                <h4>Low-resource &amp; embedded systems</h4>
-                <p>Research explores Playfair variants where full modern crypto is impractical — such as constrained medical devices or legacy telemetry — usually combined with stronger techniques.</p>
-              </div>
-            </div>
-            <div class="app-item">
-              <div class="app-icon">🏆</div>
-              <div>
-                <h4>CTF competitions &amp; puzzles</h4>
-                <p>A staple of capture-the-flag crypto challenges and newspaper-style cryptograms because its digraph behavior is both distinctive and analyzable.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="callout callout-info">
-            <strong>Takeaway:</strong> Playfair was a genuine breakthrough for its time, but it's a classical cipher. Use it to learn — not to protect anything you actually care about.
-          </div>
-        </div>
+        <div class="view-content" id="apps-content"></div>
       </section>
 
     </main>
   </div>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
