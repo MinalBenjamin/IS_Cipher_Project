@@ -3,7 +3,7 @@
 InfoSec project implementing **11 classical and bitwise ciphers** in one interactive web app. Each cipher includes encrypt/decrypt tools, live visualizations, and documentation covering how it works, limitations, attacks, countermeasures, and real-world applications.
 
 ### 🔗 Live Demo
-[https://minalbenjamin.github.io/IS_PlayFair_Cipher_Project/](https://minalbenjamin.github.io/IS_PlayFair_Cipher_Project/)
+[https://minalbenjamin.github.io/IS_Cipher_Project/](https://minalbenjamin.github.io/IS_Cipher_Project/)
 
 ### 🔐 Included Ciphers
 - **Substitution:** Shift, ROT13, Caesar, Vigenère
