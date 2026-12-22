@@ -29,4 +29,4 @@ Download the repo and open `index.html` in any browser.
 
 ### 👤 Author
 **Minal Benjamin** — [@MinalBenjamin](https://github.com/MinalBenjamin)
->>>>>>> ed9befe (adding all the cipher methods)
+
